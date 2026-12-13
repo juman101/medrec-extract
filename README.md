@@ -29,6 +29,31 @@ PDF (typed or scanned)
        plus AI cost per case.
 ```
 
+## Screenshots
+
+**Clinical review.** Each extracted medication sits next to the source PDF. Click a page link and the viewer jumps to it. Pages 2 and 3 of this case are scanned faxes, so the tizanidine entry is marked *no text layer* for the reviewer to check by eye.
+
+![Reviewer screen with a scanned page open](docs/screenshots/review-scanned-page.jpg)
+
+The citation check caught a quote cited on page 1 that is really on page 4. *found on p.4* opens the right page.
+
+![Reviewer screen showing a wrong-page citation](docs/screenshots/review-wrong-page.jpg)
+
+**Adjuster summary.** Rule flags before review: 90 MME/day of oxycodone, two NSAIDs at once, opioid plus benzodiazepine.
+
+![Adjuster summary with rule flags](docs/screenshots/adjuster-flags.jpg)
+
+After the reviewer signs off:
+
+![Adjuster summary after sign-off](docs/screenshots/adjuster-signed-off.jpg)
+
+**Case list** and **audit log** (admin only; the hash chain is checked on every load):
+
+![Case list](docs/screenshots/cases.jpg)
+![Audit log](docs/screenshots/audit-log.jpg)
+
+<sub>Screenshots use the synthetic cases in `samples/`. The extracted rows in them come from the answer keys, with one wrong-page citation added on purpose to show the check, not from a live model run.</sub>
+
 ## Quick start
 
 ```bash
