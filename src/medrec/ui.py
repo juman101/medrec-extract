@@ -177,6 +177,9 @@ def create_router(loader: jinja2.BaseLoader | None = None, extractor: Extractor 
 
     def page(request: Request, ctx: Context, name: str, status_code: int = 200, **kw) -> HTMLResponse:
         nav = [(label, ctx.base_url + path) for label, path in NAV]
+        csrf = ctx.extra.get("csrf_input") or getattr(request.state, "csrf_input", None)
+        if csrf:
+            kw["csrf_input"] = csrf  # Tooldesk hands its CSRF helper over this way
         return HTMLResponse(env.get_template(name).render(request=request, ctx=ctx, nav=nav, app_name="Medical Record Review",
                                                           can_review=_role_can_review(ctx), **kw), status_code=status_code)
 
