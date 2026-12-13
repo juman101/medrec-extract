@@ -1,0 +1,46 @@
+{% extends "layout.html" %}
+{% from "medrec/_macros.html" import vbadge, sbadge, source_badge, status_badge %}
+{% block title %}{{ case.name }} · Medical Record Review{% endblock %}
+{% block content %}
+{% set pdf = ctx.base_url ~ '/cases/' ~ case.id ~ '/pdf' %}
+<div class="page-head"><div><h1>{{ case.name }}</h1>
+<div class="muted">{% if report %}{{ report.pages }} pages{% if report.scanned_pages %} · scanned (no text layer): {{ report.scanned_pages|join(', ') }}{% endif %}
+{% if report.usage %} · extraction cost ${{ '%.4f'|format(report.usage.cost_usd) }} ({{ report.usage.model }}){% endif %}
+ · {{ s.decided }}/{{ s.total }} decided{% endif %} {{ status_badge(case) }} {{ source_badge(case) }}</div></div>
+<div class="row"><a class="btn btn-sm" href="{{ ctx.base_url }}/cases/{{ case.id }}/summary">Adjuster summary</a>
+{% if report %}<a class="btn btn-sm" href="{{ ctx.base_url }}/cases/{{ case.id }}/export.json">Export JSON</a>{% endif %}</div></div>
+{% if case.source == 'demo' %}<div class="alert alert-warn"><b>Demo data.</b> No Anthropic credentials are set, so this synthetic sample case shows a result built from its hand-made label, not a model extraction. Citations are still checked against the PDF.</div>{% endif %}
+{% if case.status != 'ready' %}<div class="alert alert-warn">{{ case.error }}</div>{% endif %}
+<div class="grid-2">
+<div style="min-width:0">
+{% if report %}
+{% if s.hits %}<div class="card"><h2>Rule checks</h2>
+<table class="table"><tbody>{% for h in s.hits %}<tr><td>{{ sbadge(h.severity) }}</td><td><b>{{ h.rule_id }}</b><br>{{ h.message }}{% if h.medication %} <span class="muted">({{ h.medication }})</span>{% endif %}</td>
+<td>{% if h.page %}<a href="{{ pdf }}?p={{ h.page }}#page={{ h.page }}&navpanes=0&view=FitH" target="doc">p.{{ h.page }}</a>{% endif %}</td></tr>{% endfor %}</tbody></table>
+{% if s.mme is not none %}<p class="muted">Opioid total: {{ '%g'|format(s.mme) }} MME/day (after reviewer decisions).</p>{% endif %}</div>{% endif %}
+{% if report.notes %}<div class="card"><b>Notes:</b> {{ report.notes }}</div>{% endif %}
+<div class="card" style="overflow-x:auto"><h2>Medications</h2>
+<table class="table"><thead><tr><th>Medication</th><th>Source</th><th>Decision</th></tr></thead><tbody>
+{% for it in items %}{% set m = it.med %}{% set d = it.decision %}
+<tr id="med-{{ it.index }}"><td><b>{{ m.name }}</b> {{ m.dose or '' }}<br><span class="muted">{{ m.frequency or 'frequency not stated' }}{% if m.status %} · {{ m.status }}{% endif %}{% if m.start_date %} · since {{ m.start_date }}{% endif %}{% if m.prescriber %} · {{ m.prescriber }}{% endif %}</span></td>
+<td><a href="{{ pdf }}?p={{ m.page }}#page={{ m.page }}&navpanes=0&view=FitH" target="doc">p.{{ m.page }}</a> {{ vbadge(m.verification) }}
+{% if m.verification == 'wrong_page' and m.found_on_page %}<a href="{{ pdf }}?p={{ m.found_on_page }}#page={{ m.found_on_page }}&navpanes=0&view=FitH" target="doc">found on p.{{ m.found_on_page }}</a>{% endif %}
+<div class="muted"><i>&ldquo;{{ m.quote }}&rdquo;</i></div></td>
+<td>{% if d %}<span class="badge {{ {'accept': 'badge-ok', 'edit': 'badge-warn', 'reject': 'badge-bad'}[d.decision] }}">{{ {'accept': 'accepted', 'edit': 'edited', 'reject': 'rejected'}[d.decision] }}</span>
+<div class="muted">{{ d.user_id }} · {{ d.decided_at.strftime('%Y-%m-%d %H:%M') }}</div>{% else %}<span class="badge badge-muted">pending</span>{% endif %}
+<div class="row" style="margin-top:6px">
+<form method="post" action="{{ ctx.base_url }}/cases/{{ case.id }}/decisions">{{ csrf_input() if csrf_input is defined else "" }}<input type="hidden" name="index" value="{{ it.index }}"><button class="btn btn-sm" name="decision" value="accept">Accept</button></form>
+<form method="post" action="{{ ctx.base_url }}/cases/{{ case.id }}/decisions">{{ csrf_input() if csrf_input is defined else "" }}<input type="hidden" name="index" value="{{ it.index }}"><button class="btn btn-sm btn-danger" name="decision" value="reject">Reject</button></form>
+</div>
+<details style="margin-top:6px"><summary class="muted">Edit</summary>
+<form method="post" action="{{ ctx.base_url }}/cases/{{ case.id }}/decisions">{{ csrf_input() if csrf_input is defined else "" }}<input type="hidden" name="index" value="{{ it.index }}">
+{% for f in fields %}<div class="form-row"><label>{{ f.replace('_', ' ') }}</label><input type="{{ 'number' if f == 'page' else 'text' }}" name="{{ f }}" value="{{ m[f] if m[f] is not none else '' }}"></div>{% endfor %}
+<button class="btn btn-sm btn-primary" name="decision" value="edit">Save edit</button></form></details>
+</td></tr>{% endfor %}
+</tbody></table></div>
+{% else %}<div class="card empty">No extraction for this case.</div>{% endif %}
+</div>
+<div><iframe name="doc" src="{{ pdf }}?p=1#page=1&navpanes=0&view=FitH" title="Source document" style="width:100%;height:calc(100vh - 140px);min-height:420px;border:1px solid #e2e6ec;border-radius:10px;background:#fff;position:sticky;top:10px"></iframe></div>
+</div>
+<p class="muted">This screen prepares evidence for a clinical reviewer. It is not a coverage or medical decision.</p>
+{% endblock %}

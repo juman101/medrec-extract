@@ -1,0 +1,13 @@
+{% extends "layout.html" %}
+{% block title %}Upload · Medical Record Review{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>Upload a case PDF</h1><div class="muted">PDF only, up to 25 MB. Extraction runs while you wait.</div></div></div>
+{% if error %}<div class="alert alert-warn">{{ error }}</div>{% endif %}
+{% if not llm %}<div class="alert">No Anthropic credentials are configured, so only the three synthetic sample cases get a (demo) result. Other files are stored and marked "needs ANTHROPIC_API_KEY".</div>{% endif %}
+<form class="card" method="post" action="{{ ctx.base_url }}/cases" enctype="multipart/form-data">
+{{ csrf_input() if csrf_input is defined else "" }}
+<div class="form-row"><label for="file">PDF file</label><input id="file" type="file" name="file" accept="application/pdf,.pdf" required></div>
+<div class="form-row"><label for="name">Case name (optional)</label><input id="name" type="text" name="name" maxlength="200" placeholder="Defaults to the file name"></div>
+<button class="btn btn-primary">Upload and extract</button>
+</form>
+{% endblock %}

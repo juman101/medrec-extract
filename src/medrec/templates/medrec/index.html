@@ -1,0 +1,16 @@
+{% extends "layout.html" %}
+{% from "medrec/_macros.html" import source_badge, status_badge %}
+{% block title %}Cases · Medical Record Review{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>Cases</h1><div class="muted">Each case is one medical-record PDF. A clinical reviewer decides on every extracted medication.</div></div>
+{% if can_review %}<a class="btn btn-primary" href="{{ ctx.base_url }}/upload">Upload PDF</a>{% endif %}</div>
+{% if not cases %}<div class="card empty">No cases yet.{% if can_review %} <a href="{{ ctx.base_url }}/upload">Upload a PDF</a>.{% endif %}</div>
+{% else %}
+<table class="table"><thead><tr><th>#</th><th>Case</th><th>Status</th><th>Source</th><th>Uploaded</th><th></th></tr></thead><tbody>
+{% for c in cases %}<tr><td>{{ c.id }}</td>
+<td><a href="{{ ctx.base_url }}/cases/{{ c.id }}{% if not can_review %}/summary{% endif %}">{{ c.name }}</a></td>
+<td>{{ status_badge(c) }}</td><td>{{ source_badge(c) }}</td>
+<td class="muted">{{ c.created_at.strftime('%Y-%m-%d %H:%M') }} · {{ c.created_by }}</td>
+<td><a class="btn btn-sm" href="{{ ctx.base_url }}/cases/{{ c.id }}/summary">Summary</a></td></tr>{% endfor %}
+</tbody></table>{% endif %}
+{% endblock %}

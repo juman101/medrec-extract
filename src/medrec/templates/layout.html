@@ -1,0 +1,5 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{% block title %}{{ app_name }}{% endblock %}</title><link rel="stylesheet" href="{{ ctx.base_url }}/static/ui.css"></head>
+<body><header style="background:#fff;border-bottom:1px solid #e2e6ec;padding:10px 16px" class="row"><b>{{ app_name }}</b>
+{% for label, href in nav %}<a class="btn btn-sm" href="{{ href }}">{{ label }}</a>{% endfor %}<span class="muted">standalone demo · synthetic data only · {{ ctx.user_email }}</span></header>
+<main style="max-width:1400px;margin:0 auto;padding:16px">{% block content %}{% endblock %}</main></body></html>

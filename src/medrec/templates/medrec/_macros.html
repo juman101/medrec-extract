@@ -1,0 +1,13 @@
+{% macro vbadge(v) -%}
+{%- set cls = {'verified': 'badge-ok', 'wrong_page': 'badge-warn', 'not_found': 'badge-bad', 'no_text_layer': 'badge-muted'} -%}
+<span class="badge {{ cls.get(v, 'badge-muted') }}">{{ {'verified': 'quote verified', 'wrong_page': 'wrong page', 'not_found': 'quote not found', 'no_text_layer': 'scanned page: check by eye'}.get(v, v) }}</span>
+{%- endmacro %}
+{% macro sbadge(s) -%}
+<span class="badge {{ {'flag': 'badge-bad', 'review': 'badge-warn'}.get(s, 'badge-muted') }}">{{ s }}</span>
+{%- endmacro %}
+{% macro source_badge(case) -%}
+{% if case.source == 'demo' %}<span class="badge badge-warn">demo data</span>{% elif case.source == 'llm' %}<span class="badge badge-muted">Claude</span>{% endif %}
+{%- endmacro %}
+{% macro status_badge(case) -%}
+<span class="badge {{ {'ready': 'badge-ok', 'needs_llm': 'badge-warn'}.get(case.status, 'badge-bad') }}">{{ {'needs_llm': 'needs API key'}.get(case.status, case.status) }}</span>
+{%- endmacro %}

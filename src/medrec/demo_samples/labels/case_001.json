@@ -1,0 +1,44 @@
+{
+  "case_id": "case_001",
+  "source_file": "case_001.pdf",
+  "scanned_pages": [],
+  "medications": [
+    {
+      "name": "Ibuprofen",
+      "dose": "800 mg",
+      "frequency": "three times daily",
+      "start_date": "2026-03-02",
+      "prescriber": "Priya Raman, MD",
+      "status": "active",
+      "page": [
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "name": "Cyclobenzaprine",
+      "dose": "10 mg",
+      "frequency": "at bedtime",
+      "start_date": "2026-03-02",
+      "prescriber": "Priya Raman, MD",
+      "status": "active",
+      "page": [
+        2,
+        3
+      ]
+    },
+    {
+      "name": "Tramadol",
+      "dose": "50 mg",
+      "frequency": "every 6 hours as needed",
+      "start_date": "2026-02-20",
+      "prescriber": "Marcus Bell, PA-C",
+      "status": "discontinued",
+      "page": [
+        2,
+        3
+      ]
+    }
+  ]
+}

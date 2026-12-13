@@ -1,0 +1,68 @@
+{
+  "case_id": "case_002",
+  "source_file": "case_002.pdf",
+  "scanned_pages": [],
+  "medications": [
+    {
+      "name": "Oxycodone",
+      "dose": "10 mg",
+      "frequency": "every 4 hours as needed",
+      "start_date": "2026-04-08",
+      "prescriber": "Daniel Okafor, MD",
+      "status": "active",
+      "page": [
+        1,
+        2,
+        4
+      ]
+    },
+    {
+      "name": "Naproxen",
+      "dose": "500 mg",
+      "frequency": "twice daily",
+      "start_date": "2026-04-08",
+      "prescriber": "Daniel Okafor, MD",
+      "status": "active",
+      "page": [
+        2,
+        4
+      ]
+    },
+    {
+      "name": "Ibuprofen",
+      "dose": "600 mg",
+      "frequency": "four times daily",
+      "start_date": "2026-03-30",
+      "prescriber": "Lena Fischer, NP",
+      "status": "active",
+      "page": [
+        2,
+        4
+      ]
+    },
+    {
+      "name": "Alprazolam",
+      "dose": "0.5 mg",
+      "frequency": "at bedtime",
+      "start_date": "2025-11-14",
+      "prescriber": "Ruth Adeyemi, MD",
+      "status": "active",
+      "page": [
+        2,
+        4
+      ]
+    },
+    {
+      "name": "Gabapentin",
+      "dose": "300 mg",
+      "frequency": "three times daily",
+      "start_date": "2026-04-08",
+      "prescriber": "Daniel Okafor, MD",
+      "status": "active",
+      "page": [
+        2,
+        4
+      ]
+    }
+  ]
+}

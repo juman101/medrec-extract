@@ -85,6 +85,47 @@ Upload a PDF as the reviewer. Extraction runs in the background; open **Clinical
 | `adjuster` | see the case summary only (no PDF, no edits) |
 | `admin` | everything above plus the audit log page |
 
+## Run inside Tooldesk
+
+medrec is also a Tooldesk app (plugin key `medrec`, registered through the `tooldesk.plugins` entry point in
+`pyproject.toml`). Inside Tooldesk it keeps its data in the platform database (tables `medrec_cases` and
+`medrec_decisions`, every row tagged with its workspace) and uses the platform's login, roles, metering and audit log
+instead of the review app's own users and audit file. Code: `plugin.py`, `ui.py`, `ui_models.py`, `demo.py`,
+`templates/medrec/`.
+
+- **Setting `data_key`** (secret): Fernet key that encrypts each stored PDF and report (`uv run medrec keygen`). Empty
+  means `MEDREC_DATA_KEY` from the server environment; with neither, uploads are refused unless
+  `MEDREC_ALLOW_PLAINTEXT=1` (synthetic files only).
+- **Roles**: owner, admin and member review (upload, open the PDF, accept/edit/reject each medication, export JSON).
+  Viewer gets the read-only adjuster summary.
+- **Extraction** runs while the upload request waits (25 MB limit). Each Claude call is metered as `llm_call` with its
+  cost. Upload, every review decision and every export go to the platform audit log.
+- **No Anthropic credentials** (or `MEDREC_NO_LLM=1`): the three synthetic sample cases get a demo result built from
+  their labels in `samples/labels` (marked "demo data" on every screen; it is not model output). Any other PDF is stored
+  and marked "needs ANTHROPIC_API_KEY". New workspaces are seeded with those three cases.
+  The plugin ships copies of the samples in `src/medrec/demo_samples/`; a test fails if they drift from `samples/`.
+
+Standalone, without Tooldesk (one demo workspace in SQLite, seeded):
+
+```bash
+uv run uvicorn medrec.ui_app:create_app --factory --port 8807    # http://127.0.0.1:8807/app/
+```
+
+Routes, relative to where the app is mounted:
+
+| Method | Path | Who | What |
+|---|---|---|---|
+| GET | `/` | all | case list |
+| GET, POST | `/upload`, `/cases` | reviewers | upload form; multipart `file` (+ optional `name`) |
+| GET | `/cases/{id}` | reviewers | review page: medications, citation badges, rule checks, PDF viewer |
+| POST | `/cases/{id}/decisions` | reviewers | form `index`, `decision` = accept, edit or reject; for edit, any of `name dose frequency route start_date prescriber status page` |
+| GET | `/cases/{id}/pdf` | reviewers | the source PDF, decrypted on the fly |
+| GET | `/cases/{id}/summary` | all | read-only adjuster summary |
+| GET | `/cases/{id}/export.json` | reviewers | medications after review, each with its decision, plus rule hits and MME |
+| GET | `/api/cases`, `/api/cases/{id}` | all, reviewers | the same data as JSON |
+
+![Tooldesk case page](docs/screenshots/plugin-case.jpg)
+
 ## Synthetic data
 
 `samples/cases/` has three made-up case files, and `samples/labels/` has their answer keys. Every page is stamped SYNTHETIC; every name, clinic and claim number is invented. They cover:
@@ -145,6 +186,7 @@ src/medrec/
   audit.py         hash-chained audit log
   web.py           FastAPI review app       templates/
   cli.py           medrec extract | eval | serve | keygen | adduser
+  plugin.py, ui.py, ui_models.py, ui_app.py, demo.py, context.py   Tooldesk app
 scripts/make_synthetic.py
 samples/cases, samples/labels
 tests/

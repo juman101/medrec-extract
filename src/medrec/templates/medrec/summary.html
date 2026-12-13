@@ -1,0 +1,25 @@
+{% extends "layout.html" %}
+{% from "medrec/_macros.html" import sbadge, source_badge %}
+{% block title %}Summary · {{ case.name }}{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>Case summary: {{ case.name }}</h1><div class="muted">Read-only adjuster view {{ source_badge(case) }}</div></div>
+{% if can_review %}<a class="btn btn-sm" href="{{ ctx.base_url }}/cases/{{ case.id }}">Clinical review</a>{% endif %}</div>
+{% if case.source == 'demo' %}<div class="alert alert-warn"><b>Demo data</b> built from a synthetic sample's label, not a model extraction.</div>{% endif %}
+{% if not s %}<div class="card empty">{{ case.error or 'No extraction for this case.' }}</div>{% else %}
+{% if s.decided < s.total %}<div class="alert alert-warn">Clinical review is not finished ({{ s.decided }} of {{ s.total }} medications decided). These figures may change.</div>
+{% else %}<div class="alert alert-ok">Every medication has a reviewer decision.</div>{% endif %}
+<div class="grid-3" style="margin-bottom:14px">
+<div class="kpi"><div class="kpi-value">{{ s.meds|length }}</div><div class="kpi-label">Medications (after review)</div></div>
+<div class="kpi"><div class="kpi-value">{{ s.flags }} / {{ s.reviews }}</div><div class="kpi-label">Rule flags / needs review</div></div>
+<div class="kpi"><div class="kpi-value">{{ '%g'|format(s.mme) if s.mme is not none else '-' }}</div><div class="kpi-label">Opioid MME/day</div></div>
+</div>
+{% set top = s.hits|selectattr('severity', 'in', ['flag', 'review'])|list %}
+<div class="card"><h2>Items for attention</h2>
+{% if top %}<table class="table"><tbody>{% for h in top %}<tr><td>{{ sbadge(h.severity) }}</td><td>{{ h.message }}</td><td class="muted">{{ h.medication or '' }}</td><td class="muted">{% if h.page %}p.{{ h.page }}{% endif %}</td></tr>{% endfor %}</tbody></table>
+{% else %}<p class="muted">None.</p>{% endif %}</div>
+<div class="card"><h2>Medication list</h2>
+<table class="table"><thead><tr><th>Medication</th><th>Dose</th><th>Frequency</th><th>Status</th><th>Start</th><th>Prescriber</th><th>Page</th></tr></thead><tbody>
+{% for m in s.meds %}<tr><td>{{ m.name }}</td><td>{{ m.dose or '-' }}</td><td>{{ m.frequency or '-' }}</td><td>{{ m.status or '-' }}</td><td>{{ m.start_date or '-' }}</td><td>{{ m.prescriber or '-' }}</td><td>{{ m.page }}</td></tr>{% endfor %}
+</tbody></table></div>{% endif %}
+<p class="muted">This summary prepares evidence. It is not a coverage or medical decision; the clinical reviewer and adjuster make every decision.</p>
+{% endblock %}

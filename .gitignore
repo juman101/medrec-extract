@@ -8,3 +8,5 @@ out/
 data/
 *.env
 .env*
+# Standalone Tooldesk-app demo database
+medrec-ui.db
