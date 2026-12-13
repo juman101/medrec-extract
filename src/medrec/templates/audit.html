@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block body %}
+<h2>Audit log</h2>
+<p>{% if ok %}<span class="badge b-verified">hash chain intact</span>{% else %}<span class="badge b-flag">chain broken at line {{ bad }}</span>{% endif %} <span class="muted">latest 500, newest first</span></p>
+<table>
+  <tr><th>Time (UTC)</th><th>User</th><th>Role</th><th>Action</th><th>Case</th><th>Detail</th></tr>
+  {% for e in entries %}
+  <tr><td>{{ e.ts[:19] }}</td><td>{{ e.actor }}</td><td>{{ e.role }}</td><td>{{ e.action }}</td><td><code>{{ e.case_id or '' }}</code></td><td class="muted">{{ e.detail|tojson }}</td></tr>
+  {% endfor %}
+</table>
+{% endblock %}

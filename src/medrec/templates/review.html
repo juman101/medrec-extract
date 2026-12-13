@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% block title %}Review {{ report.case_id }}{% endblock %}
+{% block body %}
+<style>
+  .split { display:grid; grid-template-columns: minmax(640px, 1.25fr) 1fr; gap:16px; }
+  iframe { width:100%; height:calc(100vh - 120px); border:1px solid var(--line); background:#fff; position:sticky; top:10px; }
+  td input { min-width:70px; }
+  .quote { font-size:12px; color:var(--muted); font-style:italic; }
+</style>
+<h2 style="margin:0 0 4px">Clinical review: {{ filename }}</h2>
+<p class="muted" style="margin:0 0 12px">{{ report.pages }} pages{% if report.scanned_pages %}, scanned (no text layer): {{ report.scanned_pages|join(', ') }}{% endif %}
+  {% if report.usage %} &middot; extraction cost ${{ '%.4f'|format(report.usage.cost_usd) }} ({{ report.usage.model }}){% endif %}
+  {% if review and review.signed_off %} &middot; <span class="badge b-verified">signed off by {{ review.reviewer }}</span>{% endif %}</p>
+<div class="split">
+<div>
+  {% if hits %}
+  <div class="card"><b>Rule checks</b>
+    <table>{% for h in hits %}
+      <tr><td><span class="badge b-{{ h.severity }}">{{ h.severity }}</span></td><td><code>{{ h.rule_id }}</code></td>
+      <td>{{ h.message }}{% if h.medication %} <span class="muted">({{ h.medication }})</span>{% endif %}</td>
+      <td>{% if h.page %}<a href="/cases/{{ report.case_id }}/pdf#page={{ h.page }}" target="doc">p.{{ h.page }}</a>{% endif %}</td></tr>
+    {% endfor %}</table>
+  </div>
+  {% endif %}
+  {% if report.notes %}<div class="card"><b>Model notes:</b> {{ report.notes }}</div>{% endif %}
+  <form method="post">
+  <input type="hidden" name="count" value="{{ items|length }}">
+  <table>
+    <tr><th>Decision</th>{% for f in fields %}<th>{{ f.replace('_', ' ') }}</th>{% endfor %}<th>Source</th></tr>
+    {% for it in items %}{% set i = loop.index0 %}
+    <tr>
+      <td><select name="decision_{{ i }}">
+        {% for d in ['pending', 'accepted', 'corrected', 'rejected'] %}<option {% if it.decision == d %}selected{% endif %}>{{ d }}</option>{% endfor %}
+        {% if it.decision == 'added' %}<option selected>added</option>{% endif %}
+      </select></td>
+      {% for f in fields %}
+      <td><input type="{{ 'number' if f == 'page' else 'text' }}" name="{{ f }}_{{ i }}" value="{{ it[f] if it[f] is not none else '' }}"{% if f == 'page' %} style="width:60px;min-width:0"{% endif %}></td>
+      {% endfor %}
+      <td>
+        <a href="/cases/{{ report.case_id }}/pdf#page={{ it.page }}" target="doc">open p.{{ it.page }}</a><br>
+        {% if it.verification %}<span class="badge b-{{ it.verification }}">{{ it.verification.replace('_', ' ') }}</span>{% else %}<span class="badge b-added">added</span>{% endif %}
+        {% if it.quote %}<div class="quote">&ldquo;{{ it.quote }}&rdquo;</div>{% endif %}
+      </td>
+    </tr>
+    {% endfor %}
+    {% set i = items|length %}
+    <tr><td class="muted">add missing</td>
+      {% for f in fields %}<td><input type="{{ 'number' if f == 'page' else 'text' }}" name="{{ f }}_{{ i }}"{% if f == 'page' %} style="width:60px;min-width:0"{% endif %}></td>{% endfor %}<td></td></tr>
+  </table>
+  <p><textarea name="comment" rows="2" placeholder="Reviewer comment (optional)">{{ review.comment if review else '' }}</textarea></p>
+  <p><button name="action" value="save" class="secondary">Save</button>
+     <button name="action" value="sign_off">Sign off</button>
+     <span class="muted">&nbsp; Editing an accepted row marks it corrected. Sign-off needs a decision on every row.</span></p>
+  </form>
+  <p><a href="/cases/{{ report.case_id }}/adjuster">Adjuster view</a> &middot; <a href="/cases/{{ report.case_id }}/export.json">Export JSON</a></p>
+</div>
+<iframe name="doc" src="/cases/{{ report.case_id }}/pdf#page=1" title="Source document"></iframe>
+</div>
+{% endblock %}

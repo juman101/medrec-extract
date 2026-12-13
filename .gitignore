@@ -1,0 +1,10 @@
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+dist/
+out/
+# Case data, users and audit logs are never committed.
+data/
+*.env
+.env*

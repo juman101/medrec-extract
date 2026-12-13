@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block body %}
+{% if not encrypted %}<div class="banner">Storage is NOT encrypted (MEDREC_ALLOW_PLAINTEXT=1). Use synthetic records only.</div>{% endif %}
+{% if user.role in ('admin', 'reviewer') %}
+<div class="card">
+  <form method="post" action="/cases" enctype="multipart/form-data">
+    <b>New case</b> &nbsp; <input type="file" name="file" accept="application/pdf" required> <button>Upload and extract</button>
+    <div class="muted">PDF up to 30 MB: treatment request plus medical records, typed or scanned.</div>
+  </form>
+</div>
+{% endif %}
+<table>
+  <tr><th>Case</th><th>File</th><th>Status</th><th>Review</th><th></th></tr>
+  {% for c in cases %}
+  <tr>
+    <td><code>{{ c.id }}</code></td>
+    <td>{{ c.filename }}</td>
+    <td>{{ c.state }}</td>
+    <td>{% if c.signed_off %}<span class="badge b-verified">signed off</span>{% else %}<span class="muted">open</span>{% endif %}</td>
+    <td>
+      {% if c.state == 'ready' %}
+        <a href="/cases/{{ c.id }}/adjuster">Adjuster view</a>
+        {% if user.role in ('reviewer', 'admin') %} &middot; <a href="/cases/{{ c.id }}/review">Clinical review</a>{% endif %}
+      {% endif %}
+    </td>
+  </tr>
+  {% else %}
+  <tr><td colspan="5" class="muted">No cases yet.</td></tr>
+  {% endfor %}
+</table>
+{% endblock %}

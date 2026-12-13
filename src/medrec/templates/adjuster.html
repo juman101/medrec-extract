@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}Case {{ report.case_id }}{% endblock %}
+{% block body %}
+<h2 style="margin:0 0 4px">Case summary: {{ filename }}</h2>
+{% if review and review.signed_off %}
+  <p><span class="badge b-verified">Clinical review signed off</span> by {{ review.reviewer }} on {{ review.signed_at[:10] }}</p>
+{% else %}
+  <div class="banner">Clinical review is not finished. These figures come from the AI extraction and may change.</div>
+{% endif %}
+<div class="stats" style="margin-bottom:16px">
+  <div class="stat"><span class="muted">Medications</span><b>{{ meds|length }}</b></div>
+  <div class="stat"><span class="muted">Rule flags</span><b style="color:var(--bad)">{{ flags }}</b></div>
+  <div class="stat"><span class="muted">Needs review</span><b style="color:var(--warn)">{{ reviews }}</b></div>
+  <div class="stat"><span class="muted">Opioid MME/day</span><b>{{ '%g'|format(mme) if mme is not none else '-' }}</b></div>
+</div>
+{% set top = hits|selectattr('severity', 'in', ['flag', 'review'])|list %}
+<div class="card"><b>Items for the reviewer's attention</b>
+  {% if top %}<table>{% for h in top %}
+    <tr><td><span class="badge b-{{ h.severity }}">{{ h.severity }}</span></td><td>{{ h.message }}</td><td class="muted">{{ h.medication or '' }}</td><td class="muted">{% if h.page %}p.{{ h.page }}{% endif %}</td></tr>
+  {% endfor %}</table>{% else %}<p class="muted">None.</p>{% endif %}
+</div>
+<div class="card"><b>Medication list</b>
+<table>
+  <tr><th>Medication</th><th>Dose</th><th>Frequency</th><th>Status</th><th>Start</th><th>Prescriber</th><th>Page</th></tr>
+  {% for m in meds %}
+  <tr><td>{{ m.name }}</td><td>{{ m.dose or '-' }}</td><td>{{ m.frequency or '-' }}</td><td>{{ m.status or '-' }}</td>
+      <td>{{ m.start_date or '-' }}</td><td>{{ m.prescriber or '-' }}</td><td>{{ m.page }}</td></tr>
+  {% endfor %}
+</table>
+</div>
+<p class="muted">This summary prepares evidence. It is not a coverage or medical decision; the clinical reviewer and adjuster make every decision.</p>
+{% endblock %}

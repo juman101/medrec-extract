@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}medrec{% endblock %}</title>
+<style>
+  :root { --ink:#1d2433; --muted:#5b6475; --line:#dde1e8; --bg:#f6f7f9; --ok:#1f7a4d; --warn:#9a6400; --bad:#b3261e; --info:#3557a6; }
+  * { box-sizing: border-box; }
+  body { margin:0; font:14px/1.45 -apple-system, "Segoe UI", Roboto, sans-serif; color:var(--ink); background:var(--bg); }
+  header { display:flex; justify-content:space-between; align-items:center; padding:10px 20px; background:#fff; border-bottom:1px solid var(--line); }
+  header a { color:var(--ink); text-decoration:none; font-weight:600; }
+  main { padding:20px; }
+  .muted { color:var(--muted); }
+  table { border-collapse:collapse; width:100%; background:#fff; }
+  th, td { text-align:left; padding:6px 8px; border-bottom:1px solid var(--line); vertical-align:top; }
+  th { font-size:12px; text-transform:uppercase; letter-spacing:.03em; color:var(--muted); background:#fafbfc; }
+  .card { background:#fff; border:1px solid var(--line); border-radius:6px; padding:14px 16px; margin-bottom:16px; }
+  .badge { display:inline-block; padding:1px 7px; border-radius:10px; font-size:12px; font-weight:600; white-space:nowrap; }
+  .b-verified { background:#e3f4ea; color:var(--ok); }
+  .b-wrong_page, .b-review { background:#fff3d6; color:var(--warn); }
+  .b-not_found, .b-flag { background:#fde7e5; color:var(--bad); }
+  .b-no_text_layer, .b-info { background:#e6ecfa; color:var(--info); }
+  .b-added { background:#eee; color:#333; }
+  input[type=text], input[type=number], select, textarea { font:inherit; padding:3px 5px; border:1px solid var(--line); border-radius:4px; width:100%; }
+  button { font:inherit; padding:6px 14px; border-radius:5px; border:1px solid #2b4a8b; background:#2f5bb7; color:#fff; cursor:pointer; }
+  button.secondary { background:#fff; color:#2f5bb7; }
+  .stats { display:flex; gap:16px; flex-wrap:wrap; }
+  .stat { background:#fff; border:1px solid var(--line); border-radius:6px; padding:10px 16px; min-width:140px; }
+  .stat b { display:block; font-size:22px; }
+  .banner { background:#fff3d6; border:1px solid #f0d58c; padding:8px 12px; border-radius:6px; margin-bottom:14px; }
+</style>
+</head>
+<body>
+<header>
+  <a href="/">medrec</a>
+  <span class="muted">{{ user.name }} &middot; {{ user.role }}{% if user.role == 'admin' %} &middot; <a href="/audit">audit log</a>{% endif %}</span>
+</header>
+<main>{% block body %}{% endblock %}</main>
+</body>
+</html>

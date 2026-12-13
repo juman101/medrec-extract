@@ -1,0 +1,71 @@
+{
+  "case_id": "case_003",
+  "source_file": "case_003.pdf",
+  "scanned_pages": [
+    2,
+    3
+  ],
+  "medications": [
+    {
+      "name": "Hydrocodone/acetaminophen",
+      "dose": "10 mg/325 mg",
+      "frequency": "every 6 hours as needed",
+      "start_date": "2026-05-04",
+      "prescriber": "Wei Chen, DO",
+      "status": "active",
+      "page": [
+        2,
+        4
+      ]
+    },
+    {
+      "name": "Meloxicam",
+      "dose": "15 mg",
+      "frequency": "once daily",
+      "start_date": "2026-05-04",
+      "prescriber": "Wei Chen, DO",
+      "status": "active",
+      "page": [
+        2,
+        4
+      ]
+    },
+    {
+      "name": "Tizanidine",
+      "dose": "4 mg",
+      "frequency": "every 8 hours as needed",
+      "start_date": "2026-05-04",
+      "prescriber": "Wei Chen, DO",
+      "status": "active",
+      "page": [
+        2,
+        4
+      ]
+    },
+    {
+      "name": "Gabapentin",
+      "dose": "300 mg",
+      "frequency": "three times daily",
+      "start_date": "2026-05-04",
+      "prescriber": "Wei Chen, DO",
+      "status": "discontinued",
+      "page": [
+        2,
+        4
+      ]
+    },
+    {
+      "name": "Gabapentin",
+      "dose": "600 mg",
+      "frequency": "three times daily",
+      "start_date": "2026-05-25",
+      "prescriber": "Wei Chen, DO",
+      "status": "active",
+      "page": [
+        1,
+        3,
+        4
+      ]
+    }
+  ]
+}

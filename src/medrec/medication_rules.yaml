@@ -1,0 +1,137 @@
+# Example medication rules.
+#
+# These are EXAMPLES to show how written clinical rules plug into the engine. They are not
+# clinical guidance. A clinical team must write, review and sign off the real rule set.
+#
+# Rule types:
+#   unverified_citation  - an entry whose quote could not be matched to its page
+#   missing_field        - an entry missing a field the reviewer needs
+#   max_daily_dose       - computed daily dose above a limit for a drug
+#   opioid_mme           - total morphine milligram equivalents per day across active opioids
+#   duplicate_class      - two or more active drugs from the same class
+#   combination          - active drugs from two classes together
+
+drug_classes:
+  opioid: [oxycodone, hydrocodone, morphine, hydromorphone, oxymorphone, tramadol, tapentadol, codeine, methadone, fentanyl]
+  benzodiazepine: [alprazolam, lorazepam, diazepam, clonazepam, temazepam]
+  nsaid: [ibuprofen, naproxen, meloxicam, diclofenac, celecoxib, ketorolac, etodolac]
+  muscle_relaxant: [cyclobenzaprine, methocarbamol, tizanidine, carisoprodol, baclofen, metaxalone]
+  gabapentinoid: [gabapentin, pregabalin]
+
+# Brand names and spellings mapped to a generic name.
+aliases:
+  norco: hydrocodone
+  vicodin: hydrocodone
+  percocet: oxycodone
+  oxycontin: oxycodone
+  roxicodone: oxycodone
+  dilaudid: hydromorphone
+  ultram: tramadol
+  nucynta: tapentadol
+  motrin: ibuprofen
+  advil: ibuprofen
+  aleve: naproxen
+  naprosyn: naproxen
+  mobic: meloxicam
+  voltaren: diclofenac
+  celebrex: celecoxib
+  toradol: ketorolac
+  flexeril: cyclobenzaprine
+  robaxin: methocarbamol
+  zanaflex: tizanidine
+  soma: carisoprodol
+  neurontin: gabapentin
+  lyrica: pregabalin
+  xanax: alprazolam
+  ativan: lorazepam
+  valium: diazepam
+  klonopin: clonazepam
+
+rules:
+  - id: CITE-1
+    type: unverified_citation
+    severity: review
+    message: "Citation could not be confirmed against page text; check the source page."
+
+  - id: FIELD-1
+    type: missing_field
+    severity: info
+    fields: [dose, frequency]
+    message: "Dose or frequency not stated in the record."
+
+  - id: FIELD-2
+    type: missing_field
+    severity: info
+    fields: [prescriber]
+    message: "No prescriber named."
+
+  - id: DOSE-IBU
+    type: max_daily_dose
+    severity: flag
+    drug: ibuprofen
+    max_mg_per_day: 3200
+    message: "Ibuprofen above 3,200 mg/day."
+
+  - id: DOSE-NAP
+    type: max_daily_dose
+    severity: flag
+    drug: naproxen
+    max_mg_per_day: 1500
+    message: "Naproxen above 1,500 mg/day."
+
+  - id: DOSE-GABA
+    type: max_daily_dose
+    severity: flag
+    drug: gabapentin
+    max_mg_per_day: 3600
+    message: "Gabapentin above 3,600 mg/day."
+
+  - id: DOSE-CYC
+    type: max_daily_dose
+    severity: review
+    drug: cyclobenzaprine
+    max_mg_per_day: 30
+    message: "Cyclobenzaprine above 30 mg/day."
+
+  - id: MME-50
+    type: opioid_mme
+    severity: review
+    min_mme: 50
+    max_mme: 90
+    message: "Total opioid dose is 50 MME/day or more."
+
+  - id: MME-90
+    type: opioid_mme
+    severity: flag
+    min_mme: 90
+    message: "Total opioid dose is 90 MME/day or more."
+
+  - id: DUP-NSAID
+    type: duplicate_class
+    severity: flag
+    drug_class: nsaid
+    message: "More than one NSAID active at the same time."
+
+  - id: DUP-OPIOID
+    type: duplicate_class
+    severity: review
+    drug_class: opioid
+    message: "More than one opioid active at the same time."
+
+  - id: COMBO-OPI-BZD
+    type: combination
+    severity: flag
+    classes: [opioid, benzodiazepine]
+    message: "Opioid and benzodiazepine active together."
+
+# Morphine milligram equivalent factors per mg of oral drug (example values).
+mme_factors:
+  morphine: 1
+  hydrocodone: 1
+  oxycodone: 1.5
+  hydromorphone: 5
+  oxymorphone: 3
+  codeine: 0.15
+  tramadol: 0.2
+  tapentadol: 0.4
+  methadone: 4.7
